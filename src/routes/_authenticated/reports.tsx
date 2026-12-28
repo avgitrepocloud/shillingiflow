@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Suspense, lazy, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAll } from "@/lib/fetch-all";
 import { useAuth } from "@/components/auth-provider";
 import { useWorkspace } from "@/components/workspace-provider";
 import { computePeriod, previousPeriod, toISODate, type PeriodKey } from "@/lib/period";
@@ -74,16 +75,17 @@ function ReportsPage() {
     queryKey: ["reports-txs", user?.id, period.start.toISOString(), period.end.toISOString(), wsFilter, categoryFilter],
     enabled: !!user,
     queryFn: async () => {
-      let q = supabase.from("transactions")
-        .select("id, amount, type, category_id, date, description, workspace")
-        .is("deleted_at", null)
-        .gte("date", toISODate(prev.start))
-        .lte("date", toISODate(period.end));
-      if (wsFilter !== "combined") q = q.eq("workspace", wsFilter);
-      if (categoryFilter !== "all") q = q.eq("category_id", categoryFilter);
-      const { data, error } = await q;
-      if (error) throw error;
-      return (data ?? []) as ReportTx[];
+      const data = await fetchAll((from, to) => {
+        let q = supabase.from("transactions")
+          .select("id, amount, type, category_id, date, description, workspace")
+          .is("deleted_at", null)
+          .gte("date", toISODate(prev.start))
+          .lte("date", toISODate(period.end));
+        if (wsFilter !== "combined") q = q.eq("workspace", wsFilter);
+        if (categoryFilter !== "all") q = q.eq("category_id", categoryFilter);
+        return q.order("date").order("id").range(from, to);
+      });
+      return data as ReportTx[];
     },
   });
   const txs = txQuery.data ?? [];

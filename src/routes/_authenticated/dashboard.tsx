@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAll } from "@/lib/fetch-all";
 import { useAuth } from "@/components/auth-provider";
 import { useWorkspace } from "@/components/workspace-provider";
 import { formatCurrency, formatRelativeDate } from "@/lib/format";
@@ -36,16 +37,16 @@ function DashboardPage() {
     queryKey: ["dashboard", user?.id, workspace],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const data = await fetchAll((from, to) => supabase
         .from("transactions")
         .select("id, amount, type, category_id, date, description, created_at")
         .eq("workspace", workspace)
         .is("deleted_at", null)
         .order("date", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return (data ?? []) as Tx[];
+        .order("id")
+        .range(from, to));
+      return data as Tx[];
     },
   });
 

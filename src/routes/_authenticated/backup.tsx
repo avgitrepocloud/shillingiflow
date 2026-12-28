@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAll } from "@/lib/fetch-all";
 import { useAuth } from "@/components/auth-provider";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
@@ -17,11 +18,13 @@ const TABLES = ["profiles", "accounts", "categories", "transactions", "tags", "b
 
 async function collectData(): Promise<Record<string, unknown[]>> {
   const out: Record<string, unknown[]> = {};
-  const anyDb = supabase as unknown as { from: (t: string) => { select: (c: string) => Promise<{ data: unknown[] | null; error: unknown }> } };
+  const anyDb = supabase as unknown as { from: (t: string) => { select: (c: string) => { order: (c: string) => { range: (a: number, b: number) => Promise<{ data: unknown[] | null; error: unknown }> } } } };
   for (const t of TABLES) {
-    const { data, error } = await anyDb.from(t).select("*");
-    if (error) throw new Error(`Couldn't read your ${t.replace(/_/g, " ")} — check your connection and try again.`);
-    out[t] = data ?? [];
+    try {
+      out[t] = await fetchAll((from, to) => anyDb.from(t).select("*").order("id").range(from, to));
+    } catch {
+      throw new Error(`Couldn't read your ${t.replace(/_/g, " ")} — check your connection and try again.`);
+    }
   }
   return out;
 }
