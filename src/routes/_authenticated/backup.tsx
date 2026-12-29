@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/backup")({
   component: BackupPage,
 });
 
-const TABLES = ["profiles", "accounts", "categories", "transactions", "tags", "budgets", "goals", "goal_contributions", "debts", "debt_payments", "clients", "projects", "invoices", "invoice_items", "invoice_payments", "equipment", "equipment_maintenance", "recurring_rules"] as const;
+const TABLES = ["profiles", "accounts", "categories", "transactions", "tags", "budgets", "goals", "goal_contributions", "debts", "debt_payments", "clients", "projects", "invoices", "invoice_items", "invoice_payments", "equipment", "equipment_maintenance", "recurring_rules", "category_learnings", "savings_accounts", "savings_ledger"] as const;
 
 async function collectData(): Promise<Record<string, unknown[]>> {
   const out: Record<string, unknown[]> = {};
@@ -129,26 +129,17 @@ function BackupPage() {
 
   const commitRestore = async () => {
     if (!pendingRestore || !user) return;
-    const order = ["invoice_payments", "invoice_items", "invoices", "projects", "clients", "goal_contributions", "goals", "debt_payments", "debts", "budgets", "recurring_rules", "equipment_maintenance", "equipment", "category_learnings", "transactions", "tags", "categories", "accounts"];
-    const anyDb = supabase as unknown as { from: (t: string) => { delete: () => { eq: (c: string, v: string) => Promise<{ error: unknown }> }; insert: (rows: unknown[]) => Promise<{ error: unknown }> } };
+    const db = supabase as unknown as { rpc: (fn: string, args: object) => Promise<{ error: { message: string } | null }> };
     try {
-      for (const t of order) {
-        const { error } = await anyDb.from(t).delete().eq("user_id", user.id);
-        if (error) throw new Error(t);
-      }
-      for (const t of Object.keys(pendingRestore)) {
-        const rows = (pendingRestore[t] as Array<Record<string, unknown>>).map((r) => ({ ...r, user_id: user.id }));
-        if (rows.length) {
-          const { error } = await anyDb.from(t).insert(rows);
-          if (error) throw new Error(t);
-        }
-      }
+      // One database transaction: either everything is restored or nothing changes.
+      const { error } = await db.rpc("restore_my_data", { payload: pendingRestore });
+      if (error) throw new Error(error.message);
       await supabase.from("security_log").insert({ user_id: user.id, event_type: "backup_restored", device_info: navigator.userAgent });
       toast.success("Restore complete");
       setPreview(null); setPendingRestore(null); setRestoreFile(null); setRestorePass("");
     } catch (e) {
       console.error("[backup] restore failed", e);
-      toast.error("Restore stopped partway — check your connection and run the restore again.");
+      toast.error(e instanceof Error ? `Nothing was changed. ${e.message}` : "Restore failed. Nothing was changed.");
     }
   };
 
@@ -188,7 +179,7 @@ function BackupPage() {
       <PasswordConfirmDialog
         open={confirmOpen} onOpenChange={setConfirmOpen}
         title="Overwrite all your data?"
-        description="This deletes every row you own and replaces it with the backup. This cannot be undone."
+        description="This replaces your records and settings with those in the backup. This cannot be undone."
         confirmLabel="Overwrite"
         onConfirmed={commitRestore}
       />
