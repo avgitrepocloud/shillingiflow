@@ -70,10 +70,6 @@ function AuthPage() {
     }
   };
 
-  useEffect(() => {
-    if (user && mode !== "mfa") navigate({ to: "/dashboard", replace: true });
-  }, [user, navigate, mode]);
-
   const continueAfterSession = async () => {
     // Detect required MFA step-up
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -91,6 +87,12 @@ function AuthPage() {
     }
     navigate({ to: "/dashboard", replace: true });
   };
+
+  // Never jump to the dashboard directly: a signed-in session may still owe a two-step code.
+  useEffect(() => {
+    if (user && mode === "signin" && !busy) void continueAfterSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, mode, busy]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
