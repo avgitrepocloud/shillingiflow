@@ -1,5 +1,4 @@
 import { Component, type ReactNode } from "react";
-import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
@@ -58,7 +57,6 @@ export class AppErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: unknown, info: unknown) {
     console.error("[SHILLINGITRACK] render error:", error, info);
-    reportLovableError(error, { boundary: "app_error_boundary" });
   }
 
   render() {

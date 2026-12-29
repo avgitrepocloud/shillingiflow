@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase as generated } from "@/integrations/supabase/client";
-import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 
 const MODE = "shillingitrack:auth-persistence";
 let browserClient: ReturnType<typeof createClient<Database>> | undefined;
@@ -15,7 +14,7 @@ function client() {
   if (typeof window === "undefined") return generated;
   if (browserClient) return browserClient;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  const persistent = brokeredPreviewStorage() ?? localStorage;
+  const persistent = localStorage;
   browserClient = createClient<Database>(import.meta.env.VITE_SUPABASE_URL, key, {
     global: { fetch: (input, init) => {
       const headers = new Headers(init?.headers);

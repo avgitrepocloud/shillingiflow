@@ -10,7 +10,6 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/components/auth-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { AppErrorBoundary, CalmScreen, PrimaryAction, SecondaryAction } from "@/components/error-boundary";
@@ -27,9 +26,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error("[SHILLINGITRACK] route error:", error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
   return (
     <CalmScreen
       title="Something went wrong"
@@ -54,11 +50,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "SHILLINGITRACK — Personal & business financial OS" },
       { property: "og:description", content: "A quiet, confident money tracker. Log an entry in plain language, see every number recompute instantly." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "SHILLINGITRACK — Personal & business financial OS" },
       { name: "twitter:description", content: "A quiet, confident money tracker. Log an entry in plain language, see every number recompute instantly." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/e76ade1f-0c8c-4fa5-9bfe-5eafd0f6d5e6/id-preview-c8445951--d09c75ab-fd34-4810-bb3f-e5d64354d144.lovable.app-1782945586028.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/e76ade1f-0c8c-4fa5-9bfe-5eafd0f6d5e6/id-preview-c8445951--d09c75ab-fd34-4810-bb3f-e5d64354d144.lovable.app-1782945586028.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
