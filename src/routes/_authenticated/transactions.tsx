@@ -7,9 +7,9 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Trash2, Search, Plus } from "lucide-react";
+import { Trash2, Search, Plus, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { fetchAll } from "@/lib/fetch-all";
 import { TransactionForm } from "@/components/transaction-form";
-import { PasswordConfirmDialog } from "@/components/password-confirm";
 import { toast } from "sonner";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
@@ -23,14 +23,13 @@ function TransactionsPage() {
   const { workspace, currency } = useWorkspace();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
 
   const { data: txs = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["transactions", user?.id, workspace],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
+      return fetchAll((from, to) => supabase
         .from("transactions")
         .select("id, amount, type, category_id, account_id, date, occurred_time, description, tags, notes, deleted_at, created_at")
         .eq("workspace", workspace)
@@ -38,9 +37,8 @@ function TransactionsPage() {
         .order("date", { ascending: false })
         .order("occurred_time", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return data ?? [];
+        .order("id")
+        .range(from, to));
     },
   });
 
@@ -69,19 +67,16 @@ function TransactionsPage() {
   }, [txs, q, catMap]);
 
   const softDelete = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("transactions").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    mutationFn: async ({ id, deleted }: { id: string; deleted: boolean }) => {
+      const { error } = await supabase.from("transactions").update({ deleted_at: deleted ? new Date().toISOString() : null }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["transactions"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-      toast.success("Deleted", { description: "Recoverable for 30 days." });
+    onSuccess: (_, { id, deleted }) => {
+      for (const key of ["transactions", "dashboard", "balance-alert", "reports"]) void qc.invalidateQueries({ queryKey: [key] });
+      if (deleted) toast.success("Entry deleted", { duration: 8000, action: { label: "Undo", onClick: () => softDelete.mutate({ id, deleted: false }) } });
+      else toast.success("Entry restored");
     },
-    onError: (e) => {
-      console.error(e);
-      toast.error("Couldn't delete this transaction. Please try again.");
-    },
+    onError: () => toast.error("That didn't work. Please try again."),
   });
 
   // Group by date
@@ -131,7 +126,7 @@ function TransactionsPage() {
         </div>
       ) : (
         grouped.map(([date, items]) => {
-          const dayTotal = items.reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
+          const dayTotal = items.reduce((s, t) => s + (t.type === "income" || t.type === "savings_withdrawal" ? Number(t.amount) : -Number(t.amount)), 0);
           return (
             <div key={date} className="card-surface overflow-hidden">
               <div className="flex items-baseline justify-between px-4 py-2.5 border-b border-[color:var(--color-hairline)]">
@@ -143,10 +138,13 @@ function TransactionsPage() {
               <ul className="divide-y divide-[color:var(--color-hairline)]">
                 {items.map((t) => {
                   const cat = t.category_id ? catMap.get(t.category_id) : null;
-                  const isIncome = t.type === "income";
+                  const isIncome = t.type === "income" || t.type === "savings_withdrawal";
                   return (
                     <li key={t.id} className="group flex items-center justify-between gap-3 px-4 py-3">
-                      <div className="min-w-0">
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isIncome ? "bg-[color:var(--color-positive)]/15 text-[color:var(--color-positive)]" : "bg-[color:var(--color-negative)]/15 text-[color:var(--color-negative)]"}`}>
+                        {isIncome ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                      </span>
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm">{t.description || cat?.name || "Transaction"}</p>
                         <p className="text-xs text-muted-foreground">{cat?.name ?? "Uncategorised"}{t.occurred_time ? ` · ${String(t.occurred_time).slice(0, 5)}` : ""}</p>
                       </div>
@@ -155,8 +153,8 @@ function TransactionsPage() {
                           {isIncome ? "+" : "−"}{formatCurrency(Number(t.amount), { currency }).replace("−", "")}
                         </span>
                         <button
-                          onClick={() => setPendingDelete(t.id)}
-                          className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-[color:var(--color-negative)] group-hover:opacity-100"
+                          onClick={() => softDelete.mutate({ id: t.id, deleted: true })}
+                          className="rounded p-1 text-muted-foreground transition-opacity hover:text-[color:var(--color-negative)] md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
                           aria-label="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -173,14 +171,6 @@ function TransactionsPage() {
 
       <TransactionForm open={formOpen} onOpenChange={setFormOpen} />
 
-      <PasswordConfirmDialog
-        open={!!pendingDelete}
-        onOpenChange={(v) => !v && setPendingDelete(null)}
-        title="Delete this transaction?"
-        description="Confirm your password. Deleted entries are recoverable for 30 days before being removed permanently."
-        confirmLabel="Delete"
-        onConfirmed={async () => { if (pendingDelete) await softDelete.mutateAsync(pendingDelete); }}
-      />
     </div>
   );
 }

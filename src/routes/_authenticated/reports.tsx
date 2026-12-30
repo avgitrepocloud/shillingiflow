@@ -208,11 +208,11 @@ function ReportsPage() {
           )}
 
           {/* Hero stats — dominant */}
-          <section className="card-surface grid grid-cols-1 gap-8 p-6 sm:grid-cols-3 md:p-10">
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Stat label="Money in" value={analysis.inn} currency={currency} tone="positive" loading={txQuery.isLoading} />
             <Stat label="Money out" value={analysis.out} currency={currency} tone="negative" loading={txQuery.isLoading} />
             <Stat label="Net" value={analysis.net} currency={currency} tone={analysis.net >= 0 ? "positive" : "negative"} loading={txQuery.isLoading} />
-            <p className="text-xs text-muted-foreground sm:col-span-3">
+            <p className="px-1 text-xs text-muted-foreground sm:col-span-3">
               vs previous {period.label.toLowerCase()}:&nbsp;
               <span className={analysis.netPct >= 0 ? "text-[color:var(--color-positive)]" : "text-[color:var(--color-negative)]"}>
                 {analysis.netPct >= 0 ? "+" : ""}{analysis.netPct.toFixed(1)}%
@@ -220,6 +220,23 @@ function ReportsPage() {
             </p>
           </section>
 
+          {!txQuery.isLoading && (
+            <section className="card-surface p-5">
+              <h2 className="mb-4 font-display text-sm font-semibold">Where your money went</h2>
+              {analysis.donut.length === 0 ? <p className="text-sm text-muted-foreground">No spending in this period.</p> : analysis.donut.map((c) => {
+                const share = analysis.totalSpend ? (c.value / analysis.totalSpend) * 100 : 0;
+                return (
+                  <div key={c.id} className="mb-3">
+                    <div className="flex justify-between gap-3 text-sm"><span className="truncate">{c.name}</span><span className="num shrink-0">{formatCurrency(c.value, { currency })} · {share.toFixed(0)}%</span></div>
+                    <div className="mt-1.5 h-2 rounded-full bg-[color:var(--color-surface-2)]"><div className="h-2 rounded-full bg-[color:var(--color-gold)]" style={{ width: `${share}%` }} /></div>
+                  </div>
+                );
+              })}
+            </section>
+          )}
+
+          <details className="space-y-4">
+            <summary className="cursor-pointer text-sm text-[color:var(--color-gold)]">More charts</summary>
           {/* Tabs */}
           <div role="tablist" aria-label="Report views"
             className="inline-flex rounded-lg border border-[color:var(--color-hairline)] p-0.5">
@@ -245,6 +262,7 @@ function ReportsPage() {
               </Suspense>
             )}
           </div>
+          </details>
         </>
       )}
     </div>
@@ -256,12 +274,12 @@ function Stat({ label, value, currency, tone, loading }: {
 }) {
   const color = tone === "positive" ? "text-[color:var(--color-positive)]" : "text-[color:var(--color-negative)]";
   return (
-    <div>
+    <div className="card-surface min-w-0 p-4">
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
       {loading ? (
         <div className="mt-3 h-8 w-32 rounded-md bg-[color:var(--color-surface-2)] shimmer" />
       ) : (
-        <p className={`num mt-3 text-4xl md:text-5xl ${value === 0 ? "" : color}`}>{formatCurrency(value, { currency })}</p>
+        <p className={`num mt-2 break-words text-2xl lg:text-3xl ${value === 0 ? "" : color}`}>{formatCurrency(value, { currency })}</p>
       )}
     </div>
   );
