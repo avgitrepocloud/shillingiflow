@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shillingi CRM</title>
+<style>
+:root{--bg:#14161B;--card:#1C1F26;--line:#2d313b;--text:#F3EEE2;--mute:#8B8D97;--gold:#C9A24B;--good:#5FA98A;--bad:#C97B6C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#app.in{display:grid;grid-template-columns:200px 1fr;min-height:100vh}nav{border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+main{padding:28px;max-width:1100px;width:100%}h1{font-size:22px;margin:0 0 20px}h2{font-size:15px;margin:0 0 10px}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;background:var(--card)}button.gold,nav button.on{background:var(--gold);color:#14161B;border-color:var(--gold)}nav button{text-align:left;background:none;border:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.stats{display:flex;flex-wrap:wrap;gap:32px}.stats b{display:block;font-size:30px}.mute{color:var(--mute)}.bad{color:var(--bad)}.good{color:var(--good)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}tr[data-id]{cursor:pointer}.scroll{overflow-x:auto}
+.bar{height:8px;background:var(--gold);border-radius:4px;margin:4px 0 10px}form.login{max-width:320px;margin:15vh auto;display:grid;gap:10px;padding:0 16px}
+@media(max-width:700px){#app.in{display:block}nav{flex-direction:row;overflow-x:auto;border:0}main{padding:16px}}
+</style><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="defaults.js"></script>
+<script>
+const APP='https://avgitrepocloud-shillingiflow.workwithavproductions.workers.dev',sb=supabase.createClient('https://tkvblegtjwmzerjfnzrd.supabase.co','sb_publishable_7TblH1cihg2CgmXycrruaw_rKJusj5C',{auth:{storage:sessionStorage}});
+const $=s=>document.querySelector(s),app=$('#app'),STAGES=['lead','invited','trial','active','paying','at risk','lost'],KINDS=['note','call','whatsapp','email','task','issue'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=d=>d?new Date(d).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'never';
+const ago=d=>d?(Date.now()-new Date(d))/864e5:Infinity,today=()=>new Date().toLocaleDateString('en-CA');
+let D,S={},view='Dashboard',sel,q='',stage='',factor;
+const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+function login(msg='',code){app.className='';app.innerHTML=`<form class="login" id="login"><h1>Shillingi CRM</h1>${code?'<input name="code" inputmode="numeric" placeholder="6-digit code" required>':'<input name="email" type="email" placeholder="Email" required><input name="pw" type="password" placeholder="Password" required>'}<button class="gold">${code?'Verify code':'Sign in'}</button><p class="bad">${esc(msg)}</p></form>`}
+async function load(){const{data,error}=await sb.rpc('crm_data');if(error){await sb.auth.signOut();return login(error.message)}D=data;const c=await sb.from('site_settings').select('key,value');S=Object.fromEntries((c.data||[]).map(r=>[r.key,r.value]));draw()}
+async function call(fn,args){const{error}=await sb.rpc(fn,args);if(error)return alert(error.message);await load()}
+const who=id=>D.contacts.find(c=>c.id===id);
+const tasks=()=>D.activity.filter(a=>a.due&&!a.done).sort((a,b)=>a.due.localeCompare(b.due));
+const item=a=>`<p>${a.due||a.kind==='issue'?`<button data-done="${a.id}">${a.done?'Reopen':'Done'}</button> `:''}<b>${a.kind}</b> <span class="mute">${esc(who(a.contact_id)?.email)}, ${day(a.created_at)}</span>${a.due?` <span class="${!a.done&&a.due<today()?'bad':'mute'}">due ${day(a.due)}</span>`:''}<br>${esc(a.body)}</p>`;
+const list=(a,empty)=>a.map(item).join('')||`<p class="mute">${empty}</p>`;
+const bars=rows=>{const m=Math.max(1,...rows.map(r=>r[1]));return rows.map(([k,n])=>`<div>${k}: ${n}<div class="bar" style="width:${n/m*100}%;min-width:2px"></div></div>`).join('')};
+const table=c=>`<div class="scroll"><table><tr><th>Person<th>Stage<th>Access<th>Last sign-in<th>Entries</tr>${c.map(x=>`<tr data-id="${x.id}" tabindex="0"><td>${esc(x.name||x.email)}<div class="mute">${esc(x.email)}</div><td>${x.stage}<td class="${x.access==='revoked'?'bad':''}">${x.access==='revoked'?'paused':x.user_id?'active':'no account'}<td>${day(x.last_seen)}<td>${x.entries}`).join('')}</table></div>`;
+const field=(k,label,rows)=>`<form class="box" data-key="${k}"><h2>${label}</h2><textarea name="value" rows="${rows}" style="width:100%">${esc(S[k]??window.DEFAULTS[k]??'')}</textarea><div class="row">${k==='privacy'||k==='terms'?'<label><input type="checkbox" name="again"> Ask everyone to accept again</label>':''}<button class="gold">Publish to the app</button></div></form>`;
+const pages={
+'App content'(){return `<p class="mute">Changes go live in the app within a minute. Clear a box and publish to go back to the built-in text.</p>${field('announcement','Announcement banner (empty for none)',2)}${field('copyright','Footer line',1)}${field('privacy','Privacy Policy',18)}${field('terms','Terms of Service',18)}`},
+Dashboard(){const u=D.contacts.filter(c=>c.user_id),weeks=[...Array(6)].map((_,i)=>5-i).map(w=>[w?w+' weeks ago':'This week',u.filter(c=>ago(c.joined)>=w*7&&ago(c.joined)<(w+1)*7).length]);
+return `<div class="box stats">${[['Accounts',u.length],['Signed in this week',u.filter(c=>ago(c.last_seen)<7).length],['New in 30 days',u.filter(c=>ago(c.joined)<30).length],['Leads',D.contacts.filter(c=>c.stage==='lead').length],['Open issues',D.activity.filter(a=>a.kind==='issue'&&!a.done).length]].map(s=>`<div><b>${s[1]}</b><span class="mute">${s[0]}</span></div>`).join('')}</div>
+<div class="two"><div class="box"><h2>New accounts</h2>${bars(weeks)}</div><div class="box"><h2>Pipeline</h2>${bars(STAGES.map(s=>[s,D.contacts.filter(c=>c.stage===s).length]))}</div>
+<div class="box"><h2>Due follow-ups</h2>${list(tasks().filter(a=>a.due<=today()),'Nothing due today.')}</div><div class="box"><h2>Quiet for 7 days or more</h2>${u.filter(c=>ago(c.last_seen)>=7).map(c=>`<p>${esc(c.email)} <span class="mute">last seen ${day(c.last_seen)}</span></p>`).join('')||'<p class="mute">Everyone has been in this week.</p>'}</div></div>`},
+Customers(){const c=D.contacts.filter(x=>(x.email+x.name+x.phone).toLowerCase().includes(q.toLowerCase())&&(!stage||x.stage===stage));
+return `<div class="row"><input id="q" placeholder="Search name, email or phone" value="${esc(q)}"><select id="stage"><option value="">All stages</option>${opts(STAGES,stage)}</select><button data-new>Add a lead</button></div><div class="box">${table(c)}</div>`},
+Profile(){const c=who(sel),isNew=!c,x=c||{email:'',name:'',phone:'',stage:'lead'};
+return `<div class="two"><form class="box" id="save"><h2>Details</h2><div class="row"><input name="email" type="email" placeholder="Email" value="${esc(x.email)}" ${isNew?'required':'readonly'}><input name="name" placeholder="Name" value="${esc(x.name)}"><input name="phone" placeholder="Phone, e.g. 2547..." value="${esc(x.phone)}"><select name="stage">${opts(STAGES,x.stage)}</select><button class="gold">Save details</button></div>
+${isNew?'':`<p class="mute">Joined ${x.user_id?day(x.joined):'not yet'}, ${x.entries} entries</p><div class="row"><a href="mailto:${encodeURIComponent(x.email)}" style="color:var(--gold)">Email</a>${x.phone?`<a href="https://wa.me/${x.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:var(--gold)">WhatsApp</a>`:''}${x.user_id?`<button type="button" data-reset>Send password reset</button>`:''}${x.user_id&&x.role!=='owner'?`<button type="button" data-pause>${x.access==='revoked'?'Resume access':'Pause access'}</button>`:''}</div>`}</form>
+${isNew?'':`<div class="box"><h2>Record activity</h2><form id="log" class="row"><select name="kind">${opts(KINDS)}</select><input name="due" type="date" aria-label="Follow-up date"><textarea name="body" rows="3" style="width:100%" maxlength="2000" required placeholder="What happened, or what to do next"></textarea><button class="gold">Save activity</button></form></div>`}</div>
+${isNew?'':`<div class="box"><h2>History</h2>${list(D.activity.filter(a=>a.contact_id===c.id),'No activity yet.')}</div>`}`},
+'Follow-ups'(){return `<div class="box">${list(tasks(),'No open follow-ups. Add a date to any activity to create one.')}</div>`},
+Support(){const i=D.activity.filter(a=>a.kind==='issue');return `<div class="box"><h2>Open</h2>${list(i.filter(a=>!a.done),'No open issues.')}</div><div class="box"><h2>Solved</h2>${list(i.filter(a=>a.done),'None yet.')}</div>`}};
+function draw(){app.className='in';app.innerHTML=`<nav>${['Dashboard','Customers','Follow-ups','Support','App content'].map(v=>`<button data-view="${v}" class="${v===view?'on':''}">${v}</button>`).join('')}<button data-out>Sign out</button></nav><main><h1>${view==='Profile'?esc(who(sel)?.email||'New lead'):view}</h1>${pages[view]()}</main>`}
+app.onclick=async e=>{const b=e.target.closest('button,tr[data-id]');if(!b)return;const d=b.dataset,c=D&&who(sel);
+if(d.view){view=d.view;draw()}else if(d.id){sel=d.id;view='Profile';draw()}else if('new' in d){sel=null;view='Profile';draw()}
+else if('out' in d){await sb.auth.signOut();D=null;login()}else if(d.done)call('crm_done',{p_id:+d.done});
+else if('pause' in d&&confirm('Change access for '+c.email+'?'))call('admin_set_paused',{target:c.user_id,paused:c.access!=='revoked'});
+else if('reset' in d){const{error}=await sb.auth.resetPasswordForEmail(c.email,{redirectTo:APP+'/reset-password'});alert(error?error.message:'Reset email sent.')}};
+app.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.id)e.target.click()};
+app.oninput=e=>{if(e.target.id==='q'){q=e.target.value;draw();const i=$('#q');i.focus()}if(e.target.id==='stage'){stage=e.target.value;draw()}};
+app.onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+if(f.dataset.key){if(!confirm('Publish this to everyone?'))return;await call('site_set',{p_key:f.dataset.key,p_value:v.value});if(v.again)await call('site_set',{p_key:'legal_version',p_value:new Date().toISOString().slice(0,16)})}
+else if(f.id==='save'){await call('crm_save',{p_email:v.email,p_name:v.name,p_phone:v.phone,p_stage:v.stage});if(!sel){view='Customers';draw()}}
+else if(f.id==='log')call('crm_log',{p_contact:sel,p_kind:v.kind,p_body:v.body,p_due:v.due||null});
+else if(v.code){const{error}=await sb.auth.mfa.challengeAndVerify({factorId:factor,code:v.code.trim()});error?login(error.message,true):load()}
+else{const{error}=await sb.auth.signInWithPassword({email:v.email,password:v.pw});if(error)return login(error.message);
+const{data}=await sb.auth.mfa.listFactors();factor=data?.totp?.[0]?.id;if(!factor){await sb.auth.signOut();return login('Turn on two-step verification in the main app first.')}login('',true)}};
+login();
+</script></html>
