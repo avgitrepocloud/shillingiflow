@@ -15,7 +15,7 @@ import { ErrorState, SkeletonList, Shimmer } from "@/components/ui/loading";
 
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — SHILLINGI FLOW" }] }),
   component: DashboardPage,
 });
 

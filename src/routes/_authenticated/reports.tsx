@@ -22,9 +22,9 @@ const PatternsTab = lazy(() => import("@/components/reports/patterns-tab"));
 export const Route = createFileRoute("/_authenticated/reports")({
   head: () => ({
     meta: [
-      { title: "Reports — SHILLINGITRACK" },
+      { title: "Reports — SHILLINGI FLOW" },
       { name: "description", content: "Trends, category breakdowns and spending patterns computed live from your own entries." },
-      { property: "og:title", content: "Reports — SHILLINGITRACK" },
+      { property: "og:title", content: "Reports — SHILLINGI FLOW" },
       { property: "og:description", content: "Trends, category breakdowns and spending patterns computed live from your own entries." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -126,7 +126,7 @@ function ReportsPage() {
     try {
       const { jsPDF } = await import("jspdf");
       const doc = new jsPDF();
-      doc.setFontSize(16); doc.text("SHILLINGITRACK — Report", 14, 18);
+      doc.setFontSize(16); doc.text("SHILLINGI FLOW — Report", 14, 18);
       doc.setFontSize(10); doc.text(`${formatDate(period.start)} → ${formatDate(period.end)}  ·  ${wsFilter}`, 14, 26);
       doc.setFontSize(11);
       doc.text(`Money in:  ${formatCurrency(analysis.inn, { currency })}`, 14, 42);

@@ -15,7 +15,7 @@ import { Plus } from "lucide-react";
 const STAGES = ["quoted", "booked", "in_progress", "delivered", "paid", "cancelled"] as const;
 
 export const Route = createFileRoute("/_authenticated/projects")({
-  head: () => ({ meta: [{ title: "Projects — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Projects — SHILLINGI FLOW" }] }),
   component: ProjectsPage,
 });
 

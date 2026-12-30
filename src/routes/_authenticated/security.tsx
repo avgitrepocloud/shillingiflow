@@ -13,7 +13,7 @@ import { PasskeyManager } from "@/components/passkey-manager";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/security")({
-  head: () => ({ meta: [{ title: "Security — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Security — SHILLINGI FLOW" }] }),
   component: SecurityPage,
 });
 

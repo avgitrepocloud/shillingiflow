@@ -56,7 +56,7 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown, info: unknown) {
-    console.error("[SHILLINGITRACK] render error:", error, info);
+    console.error("[SHILLINGI FLOW] render error:", error, info);
   }
 
   render() {

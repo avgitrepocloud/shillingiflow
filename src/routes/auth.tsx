@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { LegalFooter } from "@/components/legal-footer";
 
+import { Intro } from "@/components/intro";
 import { attemptSignIn, requestPasswordReset } from "@/lib/access-control.functions";
 import { startPasskeyAuthentication, finishPasskeyAuthentication } from "@/lib/passkeys.functions";
 import { Fingerprint, Lock, Mail, ShieldCheck } from "lucide-react";
@@ -17,15 +18,15 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Sign in — SHILLINGITRACK" },
-      { name: "description", content: "Sign in to your SHILLINGITRACK account. Invite-only." },
+      { title: "Sign in — SHILLINGI FLOW" },
+      { name: "description", content: "Sign in or create your SHILLINGI FLOW account." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AuthPage,
 });
 
-type Mode = "signin" | "forgot" | "mfa";
+type Mode = "signin" | "signup" | "forgot" | "mfa";
 
 function AuthPage() {
   const [mode, setMode] = useState<Mode>("signin");
@@ -41,6 +42,10 @@ function AuthPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const doSignIn = useServerFn(attemptSignIn);
+  const [intro, setIntro] = useState(false);
+  useEffect(() => {
+    try { setIntro(!localStorage.getItem("intro-seen")); } catch { /* storage blocked: skip the intro */ }
+  }, []);
   const doReset = useServerFn(requestPasswordReset);
   const startPasskey = useServerFn(startPasskeyAuthentication);
   const finishPasskey = useServerFn(finishPasskeyAuthentication);
@@ -90,7 +95,7 @@ function AuthPage() {
 
   // Never jump to the dashboard directly: a signed-in session may still owe a two-step code.
   useEffect(() => {
-    if (user && mode === "signin" && !busy) void continueAfterSession();
+    if (user && (mode === "signin" || mode === "signup") && !busy) void continueAfterSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, mode, busy]);
 
@@ -101,7 +106,7 @@ function AuthPage() {
       if (mode === "forgot") {
         await doReset({ data: { email, redirectTo: `${window.location.origin}/reset-password` } });
         // Always generic — don't reveal existence.
-        toast.success("If that address is on the allowlist, a reset link is on the way.");
+        toast.success("If that address has an account, a reset link is on the way.");
         setMode("signin");
         return;
       }
@@ -112,6 +117,13 @@ function AuthPage() {
         });
         if (error) throw new Error(error.message);
         navigate({ to: "/dashboard", replace: true });
+        return;
+      }
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
+        if (error) throw new Error(error.message);
+        toast.success("Check your email and click the link to confirm your account.", { duration: 12000 });
+        setMode("signin"); setPassword("");
         return;
       }
       // signin
@@ -129,13 +141,17 @@ function AuthPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {intro && <Intro onDone={(next) => {
+        try { localStorage.setItem("intro-seen", "1"); } catch { /* ignore */ }
+        setMode(next); setIntro(false);
+      }} />}
       <div className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
 
         <div className="mb-8 text-center">
           <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[color:var(--color-gold)] text-[color:var(--color-gold-foreground)] font-display font-bold">S</div>
-          <h1 className="font-display text-2xl font-semibold">SHILLINGITRACK</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Private financial workspace. Invite-only.</p>
+          <h1 className="font-display text-2xl font-semibold">SHILLINGI FLOW</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Every shilling, clear direction.</p>
         </div>
 
         <form onSubmit={submit} className="card-surface space-y-4 p-6">
@@ -171,24 +187,24 @@ function AuthPage() {
                 <Input type="email" required autoComplete="email" value={email}
                   onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </div>
-              {mode === "signin" && (
+              {(mode === "signin" || mode === "signup") && (
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Lock className="h-3 w-3" /> Password
                     </label>
-                    <button type="button" onClick={() => setMode("forgot")}
+                    {mode === "signin" && <button type="button" onClick={() => setMode("forgot")}
                       className="text-xs text-[color:var(--color-gold)] hover:underline">
                       Forgot?
-                    </button>
+                    </button>}
                   </div>
-                  <PasswordInput required minLength={8} autoComplete="current-password"
+                  <PasswordInput required minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
               )}
               <Button type="submit" disabled={busy}
                 className="w-full bg-[color:var(--color-gold)] text-[color:var(--color-gold-foreground)] hover:bg-[color:var(--color-gold)]/90">
-                {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Send reset link"}
+                {busy ? "Please wait…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
               </Button>
 
               {mode === "signin" && (
@@ -213,9 +229,12 @@ function AuthPage() {
           )}
         </form>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Access is invite-only. Only accounts approved by the owner can sign in.
-        </p>
+        {(mode === "signin" || mode === "signup") && (
+          <button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            className="mt-6 w-full text-center text-sm text-[color:var(--color-gold)] hover:underline">
+            {mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
+          </button>
+        )}
       </div>
       </div>
       <LegalFooter />

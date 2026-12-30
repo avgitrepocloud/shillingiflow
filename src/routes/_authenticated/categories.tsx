@@ -12,7 +12,7 @@ import { Trash2, Archive, Plus } from "lucide-react";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/categories")({
-  head: () => ({ meta: [{ title: "Categories — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Categories — SHILLINGI FLOW" }] }),
   component: CategoriesPage,
 });
 

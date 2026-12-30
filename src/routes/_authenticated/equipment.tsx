@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/equipment")({
-  head: () => ({ meta: [{ title: "Equipment — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Equipment — SHILLINGI FLOW" }] }),
   component: EquipmentPage,
 });
 

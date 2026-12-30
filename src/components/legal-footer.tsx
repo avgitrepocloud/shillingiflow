@@ -9,6 +9,12 @@ export function LegalFooter({ className = "" }: { className?: string }) {
     >
       <span>{copyright || "© 2026 AV Productions. All rights reserved."}</span>
       <nav className="flex items-center gap-4">
+        <button type="button" className="hover:text-foreground" onClick={() => {
+          const light = !document.documentElement.classList.contains("light");
+          document.documentElement.classList.toggle("light", light);
+          document.documentElement.classList.toggle("dark", !light);
+          try { localStorage.setItem("theme", light ? "light" : "dark"); } catch { /* ignore */ }
+        }}>Light / Dark</button>
         <Link to="/privacy" className="transition-colors hover:text-foreground">
           Privacy Policy
         </Link>

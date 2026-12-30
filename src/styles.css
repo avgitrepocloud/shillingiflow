@@ -94,10 +94,74 @@
   --sidebar-ring: oklch(0.735 0.115 85 / 40%);
 }
 
-.dark {
-  /* Keep same tokens — the app is single-mode ink */
-  --background: oklch(0.185 0.008 265);
-  --foreground: oklch(0.945 0.015 85);
+html.dark {
+  color-scheme: dark;
+  --background: #0f0f0f;
+  --foreground: #f8f8f8;
+  --card: #202020;
+  --card-foreground: #f8f8f8;
+  --popover: #202020;
+  --popover-foreground: #f8f8f8;
+  --surface-1: #202020;
+  --surface-2: #2a2a2a;
+  --primary: #f8f8f8;
+  --primary-foreground: #0f0f0f;
+  --secondary: #2a2a2a;
+  --secondary-foreground: #f8f8f8;
+  --muted: #2a2a2a;
+  --muted-foreground: #9c9c9c;
+  --accent: #2a2a2a;
+  --accent-foreground: #f8f8f8;
+  --gold: #5dd62c;
+  --gold-foreground: #0f0f0f;
+  --positive: #5dd62c;
+  --negative: #e0735c;
+  --destructive: #e0735c;
+  --ring: #5dd62c66;
+  --sidebar: #0f0f0f;
+  --sidebar-foreground: #f8f8f8;
+  --sidebar-primary: #5dd62c;
+  --sidebar-primary-foreground: #0f0f0f;
+  --sidebar-accent: #202020;
+  --sidebar-accent-foreground: #f8f8f8;
+  --sidebar-ring: #5dd62c66;
+}
+
+html.light {
+  color-scheme: light;
+  --background: #f8f8f8;
+  --foreground: #0f0f0f;
+  --card: #ffffff;
+  --card-foreground: #0f0f0f;
+  --popover: #ffffff;
+  --popover-foreground: #0f0f0f;
+  --surface-1: #ffffff;
+  --surface-2: #ececec;
+  --primary: #0f0f0f;
+  --primary-foreground: #f8f8f8;
+  --secondary: #ececec;
+  --secondary-foreground: #0f0f0f;
+  --muted: #ececec;
+  --muted-foreground: #5c5c5c;
+  --accent: #ececec;
+  --accent-foreground: #0f0f0f;
+  --gold: #337418;
+  --gold-foreground: #ffffff;
+  --positive: #2c6615;
+  --negative: #a93c27;
+  --destructive: #a93c27;
+  --ring: #33741866;
+  --sidebar: #f8f8f8;
+  --sidebar-foreground: #0f0f0f;
+  --sidebar-primary: #337418;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ececec;
+  --sidebar-accent-foreground: #0f0f0f;
+  --sidebar-ring: #33741866;
+  --destructive-foreground: #ffffff;
+  --hairline: #0000001a;
+  --border: #0000001a;
+  --input: #00000026;
 }
 
 @layer base {

@@ -7,17 +7,17 @@ import { TERMS_OF_SERVICE } from "@/lib/legal-content";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — SHILLINGITRACK" },
+      { title: "Terms of Service — SHILLINGI FLOW" },
       {
         name: "description",
         content:
-          "The terms governing use of SHILLINGITRACK, a personal and business financial record-keeping tool by AV Productions.",
+          "The terms governing use of SHILLINGI FLOW, a personal and business financial record-keeping tool by AV Productions.",
       },
-      { property: "og:title", content: "Terms of Service — SHILLINGITRACK" },
+      { property: "og:title", content: "Terms of Service — SHILLINGI FLOW" },
       {
         property: "og:description",
         content:
-          "The terms governing use of SHILLINGITRACK, a personal and business financial record-keeping tool.",
+          "The terms governing use of SHILLINGI FLOW, a personal and business financial record-keeping tool.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },

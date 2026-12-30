@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, FileDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
-  head: () => ({ meta: [{ title: "Invoices — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Invoices — SHILLINGI FLOW" }] }),
   component: InvoicesPage,
 });
 

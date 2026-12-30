@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Download, Upload, Lock } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/backup")({
-  head: () => ({ meta: [{ title: "Backup — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Backup — SHILLINGI FLOW" }] }),
   component: BackupPage,
 });
 
@@ -116,7 +116,7 @@ function BackupPage() {
       const JSZip = (await import("jszip")).default;
       const zip = await JSZip.loadAsync(bytes as unknown as ArrayBuffer);
       const file = zip.file("data.json");
-      if (!file) { toast.error("This file isn't a SHILLINGITRACK backup."); return; }
+      if (!file) { toast.error("This file isn't a SHILLINGI FLOW backup."); return; }
       const data = JSON.parse(await file.async("string")) as Record<string, unknown[]>;
       const counts: Record<string, number> = {};
       for (const k of Object.keys(data)) counts[k] = (data[k] as unknown[]).length;

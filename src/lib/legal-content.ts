@@ -10,7 +10,7 @@ export type LegalDoc = {
 };
 
 export const PRIVACY_POLICY: LegalDoc = {
-  title: "SHILLINGITRACK — Privacy Policy",
+  title: "SHILLINGI FLOW — Privacy Policy",
   lastUpdated: "Last updated: July 26, 2026",
   intro: [
     'Owned and operated by: AV Productions ("we," "us," "our")',
@@ -20,7 +20,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "1. Introduction",
       paragraphs: [
-        "SHILLINGITRACK is a personal and business financial tracking system. It is not a bank, payment processor, or financial institution — it does not hold, move, or transfer real money. It records financial activity that you manually enter, and calculates balances, reports, and analytics from that recorded information.",
+        "SHILLINGI FLOW is a personal and business financial tracking system. It is not a bank, payment processor, or financial institution — it does not hold, move, or transfer real money. It records financial activity that you manually enter, and calculates balances, reports, and analytics from that recorded information.",
         "This Privacy Policy explains what information we collect, why, how it's stored and protected, and what rights you have over it.",
       ],
     },
@@ -95,13 +95,13 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "9. Backups You Control",
       paragraphs: [
-        "You may generate your own encrypted backup export at any time. Encrypted backups are protected with a passphrase that only you hold — we do not store this passphrase and cannot recover a backup for you if it is lost. This is a deliberate design choice: it means we, as the operators of SHILLINGITRACK, cannot read your encrypted backup files even if we wanted to.",
+        "You may generate your own encrypted backup export at any time. Encrypted backups are protected with a passphrase that only you hold — we do not store this passphrase and cannot recover a backup for you if it is lost. This is a deliberate design choice: it means we, as the operators of SHILLINGI FLOW, cannot read your encrypted backup files even if we wanted to.",
       ],
     },
     {
       heading: "10. Children's Privacy",
       paragraphs: [
-        "SHILLINGITRACK is not directed at children under 18. We do not knowingly collect data from anyone under this age.",
+        "SHILLINGI FLOW is not directed at children under 18. We do not knowingly collect data from anyone under this age.",
       ],
     },
     {
@@ -121,24 +121,24 @@ export const PRIVACY_POLICY: LegalDoc = {
     },
   ],
   footer:
-    "© 2026 AV Productions. All rights reserved. SHILLINGITRACK is a product of AV Productions.",
+    "© 2026 AV Productions. All rights reserved. SHILLINGI FLOW is a product of AV Productions.",
 };
 
 export const TERMS_OF_SERVICE: LegalDoc = {
-  title: "SHILLINGITRACK — Terms of Service",
+  title: "SHILLINGI FLOW — Terms of Service",
   lastUpdated: "Last updated: July 26, 2026",
   intro: [
     'Provided by: AV Productions ("we," "us," "our")',
     "Contact: projectfilesav@gmail.com",
-    'By creating an account or using SHILLINGITRACK ("the Service"), you agree to these Terms of Service ("Terms"). If you do not agree, do not use the Service.',
+    'By creating an account or using SHILLINGI FLOW ("the Service"), you agree to these Terms of Service ("Terms"). If you do not agree, do not use the Service.',
   ],
   sections: [
     {
-      heading: "1. What SHILLINGITRACK Is — and Is Not",
+      heading: "1. What SHILLINGI FLOW Is — and Is Not",
       paragraphs: [
-        "SHILLINGITRACK is a personal and business financial tracking and record-keeping tool. It is:",
+        "SHILLINGI FLOW is a personal and business financial tracking and record-keeping tool. It is:",
         "Not a bank. We do not hold, custody, transfer, or move real money on your behalf.",
-        "Not a payment processor. Any subscription payments made for paid tiers are processed by a separate, licensed third-party payment provider, not by SHILLINGITRACK directly.",
+        "Not a payment processor. Any subscription payments made for paid tiers are processed by a separate, licensed third-party payment provider, not by SHILLINGI FLOW directly.",
         'Not a financial, tax, accounting, or investment advisor. Nothing displayed in the app — including forecasts, insights, or "financial health" indicators — constitutes professional financial, tax, legal, or investment advice. All figures are mathematical calculations based on data you personally enter, and their accuracy depends entirely on the accuracy of what you enter.',
         "You are solely responsible for the accuracy of the information you input and for any financial decisions you make based on the app's output.",
       ],
@@ -183,7 +183,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
     {
       heading: "6. Your Data",
       paragraphs: [
-        "You retain ownership of the financial data and content you enter into SHILLINGITRACK.",
+        "You retain ownership of the financial data and content you enter into SHILLINGI FLOW.",
         "We do not claim ownership over your transactions, notes, documents, or other records you create.",
         "Our Privacy Policy governs how we collect, store, and protect this data — see the Privacy Policy page within the app.",
         "You are responsible for maintaining your own backups; while we provide backup and export tools, you are encouraged to periodically export your own copy of your data.",
@@ -192,7 +192,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
     {
       heading: "7. Intellectual Property",
       paragraphs: [
-        "SHILLINGITRACK — including its name, logo, design, source code, user interface, documentation, and all underlying software — is the exclusive property of AV Productions and is protected by applicable copyright, trademark, and intellectual property laws. Except for the limited right to use the Service as intended under these Terms, no part of SHILLINGITRACK may be copied, modified, distributed, sold, or reverse-engineered without the prior written consent of AV Productions.",
+        "SHILLINGI FLOW — including its name, logo, design, source code, user interface, documentation, and all underlying software — is the exclusive property of AV Productions and is protected by applicable copyright, trademark, and intellectual property laws. Except for the limited right to use the Service as intended under these Terms, no part of SHILLINGI FLOW may be copied, modified, distributed, sold, or reverse-engineered without the prior written consent of AV Productions.",
         "© 2026 AV Productions. All rights reserved.",
       ],
     },
@@ -239,5 +239,5 @@ export const TERMS_OF_SERVICE: LegalDoc = {
     },
   ],
   footer:
-    "© 2026 AV Productions. All rights reserved. SHILLINGITRACK™ and its associated design system are proprietary to AV Productions.",
+    "© 2026 AV Productions. All rights reserved. SHILLINGI FLOW™ and its associated design system are proprietary to AV Productions.",
 };

@@ -15,7 +15,7 @@ import { ErrorState, SkeletonList } from "@/components/ui/loading";
 const FREQ = ["daily", "weekly", "biweekly", "monthly", "quarterly", "yearly"] as const;
 
 export const Route = createFileRoute("/_authenticated/recurring")({
-  head: () => ({ meta: [{ title: "Recurring — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Recurring — SHILLINGI FLOW" }] }),
   component: RecurringPage,
 });
 

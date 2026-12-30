@@ -7,7 +7,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Reset password — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Reset password — SHILLINGI FLOW" }] }),
   component: ResetPasswordPage,
 });
 

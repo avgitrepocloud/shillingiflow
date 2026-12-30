@@ -24,7 +24,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
-  console.error("[SHILLINGITRACK] route error:", error);
+  console.error("[SHILLINGI FLOW] route error:", error);
   const router = useRouter();
   return (
     <CalmScreen
@@ -44,14 +44,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#14161B" },
-      { title: "SHILLINGITRACK — Personal & business financial OS" },
+      { title: "SHILLINGI FLOW — Personal & business financial OS" },
       { name: "description", content: "A quiet, confident money tracker. Log an entry in plain language, see every number recompute instantly." },
-      { name: "author", content: "SHILLINGITRACK" },
-      { property: "og:title", content: "SHILLINGITRACK — Personal & business financial OS" },
+      { name: "author", content: "SHILLINGI FLOW" },
+      { property: "og:title", content: "SHILLINGI FLOW — Personal & business financial OS" },
       { property: "og:description", content: "A quiet, confident money tracker. Log an entry in plain language, see every number recompute instantly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "SHILLINGITRACK — Personal & business financial OS" },
+      { name: "twitter:title", content: "SHILLINGI FLOW — Personal & business financial OS" },
       { name: "twitter:description", content: "A quiet, confident money tracker. Log an entry in plain language, see every number recompute instantly." },
     ],
     links: [
@@ -70,9 +70,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.className="light"}catch(e){}` }} />
       </head>
       <body>
         {children}

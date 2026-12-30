@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/control")({
-  head: () => ({ meta: [{ title: "Control room — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Control room — SHILLINGI FLOW" }] }),
   component: ControlRoom,
 });
 

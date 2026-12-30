@@ -13,7 +13,7 @@ import { Trash2 } from "lucide-react";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/budgets")({
-  head: () => ({ meta: [{ title: "Budgets — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Budgets — SHILLINGI FLOW" }] }),
   component: BudgetsPage,
 });
 

@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden w-56 shrink-0 flex-col border-r border-[color:var(--color-hairline)] px-3 py-6 md:flex">
         <Link to="/dashboard" className="mb-8 flex items-center gap-2 px-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-gold)] font-display text-sm font-bold text-[color:var(--color-gold-foreground)]">S</div>
-          <span className="font-display text-sm font-semibold tracking-tight">SHILLINGITRACK</span>
+          <span className="font-display text-sm font-semibold tracking-tight">SHILLINGI FLOW</span>
         </Link>
         <nav className="flex flex-col gap-1">
           {nav.map(({ label, to, icon: Icon }) => {

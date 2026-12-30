@@ -7,17 +7,17 @@ import { PRIVACY_POLICY } from "@/lib/legal-content";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — SHILLINGITRACK" },
+      { title: "Privacy Policy — SHILLINGI FLOW" },
       {
         name: "description",
         content:
-          "How SHILLINGITRACK collects, stores, and protects the financial records you enter. We never sell your data or connect to your bank.",
+          "How SHILLINGI FLOW collects, stores, and protects the financial records you enter. We never sell your data or connect to your bank.",
       },
-      { property: "og:title", content: "Privacy Policy — SHILLINGITRACK" },
+      { property: "og:title", content: "Privacy Policy — SHILLINGI FLOW" },
       {
         property: "og:description",
         content:
-          "How SHILLINGITRACK collects, stores, and protects the financial records you enter.",
+          "How SHILLINGI FLOW collects, stores, and protects the financial records you enter.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },

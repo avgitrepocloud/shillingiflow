@@ -12,7 +12,7 @@ import { sanitizeSearch } from "@/lib/search";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/search")({
-  head: () => ({ meta: [{ title: "Search — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Search — SHILLINGI FLOW" }] }),
   component: SearchPage,
 });
 

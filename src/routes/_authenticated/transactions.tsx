@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/transactions")({
-  head: () => ({ meta: [{ title: "Transactions — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Transactions — SHILLINGI FLOW" }] }),
   component: TransactionsPage,
 });
 

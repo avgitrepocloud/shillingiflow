@@ -13,7 +13,7 @@ import { Shield, ShieldAlert, ShieldCheck, UserPlus, XCircle, RotateCcw } from "
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/access-control")({
-  head: () => ({ meta: [{ title: "Access Control — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Access Control — SHILLINGI FLOW" }] }),
   component: AccessControlPage,
 });
 

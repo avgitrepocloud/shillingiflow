@@ -64,7 +64,7 @@ export const startPasskeyRegistration = createServerFn({ method: "POST" })
       .eq("user_id", context.userId);
 
     const options = await generateRegistrationOptions({
-      rpName: "SHILLINGITRACK",
+      rpName: "SHILLINGI FLOW",
       rpID,
       userName: email,
       userID: new TextEncoder().encode(context.userId),

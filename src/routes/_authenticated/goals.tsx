@@ -13,7 +13,7 @@ import { Pause, Play, Copy, Archive, Plus } from "lucide-react";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/goals")({
-  head: () => ({ meta: [{ title: "Goals — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Goals — SHILLINGI FLOW" }] }),
   component: GoalsPage,
 });
 

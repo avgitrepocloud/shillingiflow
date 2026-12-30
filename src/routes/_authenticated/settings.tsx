@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format";
 import { Shield, LogOut, Tag, Wallet, Target, HandCoins, Users, Briefcase, FileText, Package, Repeat, Database, ChevronRight, KeyRound } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — SHILLINGITRACK" }] }),
+  head: () => ({ meta: [{ title: "Settings — SHILLINGI FLOW" }] }),
   component: SettingsPage,
 });
 
