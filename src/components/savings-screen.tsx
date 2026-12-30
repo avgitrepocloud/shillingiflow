@@ -15,6 +15,8 @@ import { ArrowDownLeft, ArrowUpRight, Plus, Landmark, TrendingUp, X } from "luci
 import { toast } from "sonner";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
+import { ColorBadge, badgeColor } from "@/components/color-badge";
+
 type Kind = "savings" | "investment";
 
 export function SavingsScreen({ kind }: { kind: Kind }) {
@@ -109,15 +111,16 @@ export function SavingsScreen({ kind }: { kind: Kind }) {
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {accounts
             .filter((a) => a.status === "active")
-            .map((a) => {
+            .map((a, i) => {
               const ledger = ledgerByAcct.get(a.id) ?? [];
               const { principal, interest, currentValue } = computeAccountValue(a, ledger);
               const spark = balanceSparkline(a, ledger, 30);
               const needsValuation = a.account_kind === "investment" && !a.interest_rate && !ledger.some((e) => e.entry_type === "manual_valuation");
               return (
                 <div key={a.id} className="card-surface p-5">
-                  <div className="flex items-start justify-between">
-                    <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <ColorBadge icon={kind === "savings" ? Landmark : TrendingUp} index={i} />
+                    <div className="min-w-0 flex-1">
                       <button onClick={() => setOpenAcct(a)} className="truncate text-left text-sm font-medium hover:text-[color:var(--color-gold)]">
                         {a.name}
                       </button>
@@ -126,8 +129,8 @@ export function SavingsScreen({ kind }: { kind: Kind }) {
                         {a.interest_rate ? ` · ${(Number(a.interest_rate) * 100).toFixed(2)}% p.a.` : ""}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="num text-2xl">{formatCurrency(currentValue, { currency })}</p>
+                    <div className="w-full">
+                      <p className="num text-3xl font-semibold">{formatCurrency(currentValue, { currency })}</p>
                       {interest !== 0 && (
                         <p className="num text-[11px] text-[color:var(--color-gold)]">
                           {interest >= 0 ? "+" : "−"}
@@ -147,7 +150,7 @@ export function SavingsScreen({ kind }: { kind: Kind }) {
                     {spark.some((p) => p.v !== 0) && (
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={spark}>
-                          <Line type="monotone" dataKey="v" stroke="var(--color-gold)" strokeWidth={1.5} dot={false} />
+                          <Line type="monotone" dataKey="v" stroke={badgeColor(i)} strokeWidth={2} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
                     )}

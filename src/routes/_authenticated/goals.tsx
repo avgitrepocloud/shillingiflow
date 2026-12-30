@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { toast } from "sonner";
-import { Pause, Play, Copy, Archive, Plus } from "lucide-react";
+import { Pause, Play, Copy, Archive, Plus, Target } from "lucide-react";
+import { ColorBadge, badgeColor } from "@/components/color-badge";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/goals")({
@@ -122,17 +123,17 @@ function GoalsPage() {
         <div className="card-surface p-4"><SkeletonList rows={5} /></div>
       ) : goals.length === 0 ? <p className="card-surface p-6 text-center text-sm text-muted-foreground">No goals yet.</p> : (
         <div className="grid gap-4 md:grid-cols-2">
-          {goals.map((g) => {
+          {goals.map((g, i) => {
             const pct = Math.min(1, Number(g.current_amount) / Number(g.target_amount));
             const eta = forecast(g.id, Number(g.target_amount), Number(g.current_amount));
             return (
               <div key={g.id} className={`card-surface flex gap-4 p-5 ${g.status !== "active" ? "opacity-60" : ""}`}>
-                <ProgressRing progress={pct} />
+                <ColorBadge icon={Target} index={i} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="truncate text-sm font-medium">{g.name}</p>
-                      <p className="text-xs text-muted-foreground">{Math.round(pct * 100)}% · {g.status}</p>
+                      <p className="text-xs text-muted-foreground">{g.status}</p>
                     </div>
                     <div className="flex gap-1">
                       <button onClick={() => toggle(g.id, g.status)} title={g.status === "active" ? "Pause" : "Resume"} className="rounded p-1 text-muted-foreground hover:text-foreground">
@@ -142,8 +143,12 @@ function GoalsPage() {
                       <button onClick={() => archive(g.id)} title="Archive" className="rounded p-1 text-muted-foreground hover:text-foreground"><Archive className="h-3 w-3" /></button>
                     </div>
                   </div>
-                  <p className="num mt-2 text-lg">{formatCurrency(Number(g.current_amount), { currency })}</p>
+                  <p className="num mt-2 text-2xl font-semibold">{formatCurrency(Number(g.current_amount), { currency })}</p>
                   <p className="text-xs text-muted-foreground">of {formatCurrency(Number(g.target_amount), { currency })}{g.deadline && ` · by ${formatDate(g.deadline)}`}</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    <div className="h-2 flex-1 rounded-full bg-[color:var(--color-surface-2)]"><div className="h-2 rounded-full" style={{ width: `${pct * 100}%`, background: badgeColor(i) }} /></div>
+                    <span className="num text-xs">{Math.round(pct * 100)}%</span>
+                  </div>
                   {eta && <p className="mt-1 text-xs text-[color:var(--color-gold)]">On track: {formatDate(eta)}</p>}
                   <Button size="sm" variant="outline" onClick={() => setContributingTo(g.id)} className="mt-3 h-7 text-xs">Contribute</Button>
                 </div>
@@ -179,16 +184,5 @@ function GoalsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function ProgressRing({ progress }: { progress: number }) {
-  const size = 72, stroke = 6, r = (size - stroke) / 2, c = 2 * Math.PI * r, dash = c * progress;
-  return (
-    <svg width={size} height={size} className="shrink-0">
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--color-surface-2)" strokeWidth={stroke} />
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--color-gold)" strokeWidth={stroke} strokeLinecap="round"
-        strokeDasharray={`${dash} ${c - dash}`} transform={`rotate(-90 ${size/2} ${size/2})`} />
-    </svg>
   );
 }
