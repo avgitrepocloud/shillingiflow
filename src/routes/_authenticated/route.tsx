@@ -37,8 +37,8 @@ function AuthedLayout() {
   return (
     <LegalGate>
       <Announcement />
-      <TrialBanner />
       <WorkspaceProvider userId={user.id}>
+        <TrialBanner />
         <AppShell>
           <Outlet />
         </AppShell>
