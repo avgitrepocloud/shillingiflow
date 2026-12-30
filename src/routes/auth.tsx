@@ -171,7 +171,7 @@ function AuthPage() {
                 {busy ? "Verifying…" : "Verify"}
               </Button>
               <button type="button" onClick={async () => {
-                  await supabase.auth.signOut();
+                  await supabase.auth.signOut({ scope: "local" }); // this device only
                   setMode("signin"); setPassword(""); setMfaCode("");
                   setMfaFactorId(null); setMfaChallengeId(null);
                 }} className="w-full text-center text-xs text-muted-foreground hover:text-foreground">

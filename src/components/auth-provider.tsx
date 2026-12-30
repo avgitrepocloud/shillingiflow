@@ -94,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           device_info: navigator.userAgent,
         });
       }
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" }); // this device only
     },
   }), [session, loading, locked]);
 
