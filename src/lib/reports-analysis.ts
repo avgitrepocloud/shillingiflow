@@ -60,11 +60,21 @@ export function analyseReport(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, v]) => ({ date, income: v.in, expense: v.out }));
   const sorted = Array.from(catTot.entries()).sort(([, a], [, b]) => b - a);
+  // A different colour for every category shown, and the same one for a category from period to period where possible.
+  const palette = ["#5DD62C", "#3B9EFF", "#F5A623", "#E5484D", "#A66CFF", "#12B5A5", "#FF6FB5", "#D4C21A"];
+  const order = Array.from(catMap.keys()).sort();
+  const used = new Set<number>();
+  const colorFor = (id: string) => {
+    let i = Math.max(order.indexOf(id), 0) % palette.length;
+    while (used.has(i)) i = (i + 1) % palette.length;
+    used.add(i);
+    return palette[i];
+  };
   const top6 = sorted.slice(0, 6).map(([id, v]) => ({
     id,
     name: catMap.get(id)?.name ?? "Uncategorised",
     value: v,
-    color: catMap.get(id)?.color ?? "#C9A24B",
+    color: colorFor(id),
   }));
   const rest = sorted.slice(6).reduce((s, [, v]) => s + v, 0);
   const donut = rest > 0 ? [...top6, { id: "other", name: "Other", value: rest, color: "#8B8D97" }] : top6;

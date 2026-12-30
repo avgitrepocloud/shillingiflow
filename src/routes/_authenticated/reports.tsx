@@ -227,8 +227,8 @@ function ReportsPage() {
                 const share = analysis.totalSpend ? (c.value / analysis.totalSpend) * 100 : 0;
                 return (
                   <div key={c.id} className="mb-3">
-                    <div className="flex justify-between gap-3 text-sm"><span className="truncate">{c.name}</span><span className="num shrink-0">{formatCurrency(c.value, { currency })} · {share.toFixed(0)}%</span></div>
-                    <div className="mt-1.5 h-2 rounded-full bg-[color:var(--color-surface-2)]"><div className="h-2 rounded-full bg-[color:var(--color-gold)]" style={{ width: `${share}%` }} /></div>
+                    <div className="flex justify-between gap-3 text-sm"><span className="flex min-w-0 items-center gap-2"><span className="h-3 w-3 shrink-0 rounded-full" style={{ background: c.color }} /><span className="truncate">{c.name}</span></span><span className="num shrink-0">{formatCurrency(c.value, { currency })} · {share.toFixed(0)}%</span></div>
+                    <div className="mt-1.5 h-2 rounded-full bg-[color:var(--color-surface-2)]"><div className="h-2 rounded-full" style={{ width: `${share}%`, background: c.color }} /></div>
                   </div>
                 );
               })}

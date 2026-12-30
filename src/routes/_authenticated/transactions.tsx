@@ -11,6 +11,7 @@ import { Trash2, Search, Plus, ArrowDownLeft, ArrowUpRight } from "lucide-react"
 import { fetchAll } from "@/lib/fetch-all";
 import { TransactionForm } from "@/components/transaction-form";
 import { toast } from "sonner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ErrorState, SkeletonList } from "@/components/ui/loading";
 
 export const Route = createFileRoute("/_authenticated/transactions")({
@@ -24,6 +25,7 @@ function TransactionsPage() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [formOpen, setFormOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; label: string } | null>(null);
 
   const { data: txs = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["transactions", user?.id, workspace],
@@ -153,7 +155,7 @@ function TransactionsPage() {
                           {isIncome ? "+" : "−"}{formatCurrency(Number(t.amount), { currency }).replace("−", "")}
                         </span>
                         <button
-                          onClick={() => softDelete.mutate({ id: t.id, deleted: true })}
+                          onClick={() => setPendingDelete({ id: t.id, label: `${t.description || cat?.name || "Transaction"}, ${formatCurrency(Number(t.amount), { currency })}` })}
                           className="rounded p-1 text-muted-foreground transition-opacity hover:text-[color:var(--color-negative)] md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
                           aria-label="Delete"
                         >
@@ -170,6 +172,19 @@ function TransactionsPage() {
       )}
 
       <TransactionForm open={formOpen} onOpenChange={setFormOpen} />
+
+      <AlertDialog open={!!pendingDelete} onOpenChange={(open) => !open && setPendingDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this entry?</AlertDialogTitle>
+            <AlertDialogDescription>{pendingDelete?.label}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={() => pendingDelete && softDelete.mutate({ id: pendingDelete.id, deleted: true })}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
     </div>
   );
