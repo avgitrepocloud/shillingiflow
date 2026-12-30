@@ -219,7 +219,7 @@ function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
       {/* Hero */}
-      <section className="card-surface p-6 md:p-8">
+      <section className="card-surface hero p-6 md:p-8">
         {txError ? (
           <ErrorState message="Couldn't load your balance." onRetry={() => refetchTx()} />
         ) : (
