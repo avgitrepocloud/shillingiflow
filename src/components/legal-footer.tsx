@@ -1,11 +1,13 @@
+import { useSiteSettings } from "@/lib/site";
 import { Link } from "@tanstack/react-router";
 
 export function LegalFooter({ className = "" }: { className?: string }) {
+  const { copyright } = useSiteSettings();
   return (
     <footer
       className={`flex flex-col items-center justify-between gap-1.5 border-t border-[color:var(--color-hairline)] px-5 py-3 text-[11px] text-muted-foreground sm:flex-row ${className}`}
     >
-      <span>© 2026 AV Productions. All rights reserved.</span>
+      <span>{copyright || "© 2026 AV Productions. All rights reserved."}</span>
       <nav className="flex items-center gap-4">
         <Link to="/privacy" className="transition-colors hover:text-foreground">
           Privacy Policy

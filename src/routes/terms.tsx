@@ -1,3 +1,4 @@
+import { parseDoc, useSiteSettings } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalDocumentView } from "@/components/legal-document";
 import { LegalFooter } from "@/components/legal-footer";
@@ -26,10 +27,11 @@ export const Route = createFileRoute("/terms")({
 });
 
 function TermsPage() {
+  const saved = useSiteSettings().terms;
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <main className="flex-1">
-        <LegalDocumentView doc={TERMS_OF_SERVICE} />
+        <LegalDocumentView doc={saved ? parseDoc(saved) : TERMS_OF_SERVICE} />
       </main>
       <LegalFooter />
     </div>

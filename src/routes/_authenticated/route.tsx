@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 import { useAuth } from "@/components/auth-provider";
 import { LockScreen } from "@/components/lock-screen";
+import { Announcement } from "@/components/announcement";
 import { LegalGate } from "@/components/legal-gate";
 import { LoadingBlock } from "@/components/ui/loading";
 
@@ -34,6 +35,7 @@ function AuthedLayout() {
   if (!user) return <FullScreenLoading />;
   return (
     <LegalGate>
+      <Announcement />
       <WorkspaceProvider userId={user.id}>
         <AppShell>
           <Outlet />

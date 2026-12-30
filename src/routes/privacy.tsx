@@ -1,3 +1,4 @@
+import { parseDoc, useSiteSettings } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalDocumentView } from "@/components/legal-document";
 import { LegalFooter } from "@/components/legal-footer";
@@ -26,10 +27,11 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
+  const saved = useSiteSettings().privacy;
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <main className="flex-1">
-        <LegalDocumentView doc={PRIVACY_POLICY} />
+        <LegalDocumentView doc={saved ? parseDoc(saved) : PRIVACY_POLICY} />
       </main>
       <LegalFooter />
     </div>

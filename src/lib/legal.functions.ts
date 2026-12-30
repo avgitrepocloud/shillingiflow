@@ -13,6 +13,13 @@ export const CURRENT_VERSIONS: Record<LegalDocumentType, string> = {
   terms_of_service: LEGAL_VERSION,
 };
 
+/** The owner can raise the version in the CRM so everyone accepts again. */
+async function currentVersions(db: unknown): Promise<Record<LegalDocumentType, string>> {
+  const client = db as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { maybeSingle: () => Promise<{ data: { value: string } | null }> } } } };
+  const { data } = await client.from("site_settings").select("value").eq("key", "legal_version").maybeSingle();
+  return data ? { privacy_policy: data.value, terms_of_service: data.value } : CURRENT_VERSIONS;
+}
+
 export type LegalStatus = {
   versions: Record<LegalDocumentType, string>;
   /** Document types that still require acceptance at their current version. */
@@ -30,11 +37,12 @@ export const getLegalStatus = createServerFn({ method: "GET" })
       .eq("user_id", userId);
     if (error) throw new Error(error.message);
 
+    const versions = await currentVersions(supabase);
     const accepted = new Set((data ?? []).map((r) => `${r.document_type}:${r.version}`));
     const pending = DOCUMENT_TYPES.filter(
-      (t) => !accepted.has(`${t}:${CURRENT_VERSIONS[t]}`),
+      (t) => !accepted.has(`${t}:${versions[t]}`),
     );
-    return { versions: CURRENT_VERSIONS, pending };
+    return { versions, pending };
   });
 
 /** Records acceptance for the given document types at their current server-known version. */
@@ -55,10 +63,11 @@ export const acceptLegal = createServerFn({ method: "POST" })
       ip = null;
     }
 
+    const versions = await currentVersions(supabase);
     const rows = Array.from(new Set(data.documents)).map((t) => ({
       user_id: userId,
       document_type: t,
-      version: CURRENT_VERSIONS[t],
+      version: versions[t],
       ip_address: ip,
     }));
 
@@ -75,7 +84,7 @@ export const acceptLegal = createServerFn({ method: "POST" })
 
     const accepted = new Set((existing ?? []).map((r) => `${r.document_type}:${r.version}`));
     return {
-      versions: CURRENT_VERSIONS,
-      pending: DOCUMENT_TYPES.filter((t) => !accepted.has(`${t}:${CURRENT_VERSIONS[t]}`)),
+      versions,
+      pending: DOCUMENT_TYPES.filter((t) => !accepted.has(`${t}:${versions[t]}`)),
     };
   });
