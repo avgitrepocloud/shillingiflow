@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 const GROUPS = [
-  { title: "Account", items: [["/settings", "Settings and customization", Settings], ["/security", "Security", ShieldCheck], ["/categories", "Categories", Tags], ["/backup", "Backup and restore", DatabaseBackup]] },
+  { title: "Account", items: [["/invite", "Invite friends, earn free days", Users], ["/settings", "Settings and customization", Settings], ["/security", "Security", ShieldCheck], ["/categories", "Categories", Tags], ["/backup", "Backup and restore", DatabaseBackup]] },
   { title: "Business", items: [["/clients", "Clients", Users], ["/projects", "Projects", FolderKanban], ["/invoices", "Invoices", FileText], ["/equipment", "Equipment", Wrench]] },
 ] as const;
 

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Bell, Check, Crown, Star, User } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,16 @@ export function TrialBanner() {
       return (await db.rpc("my_access")).data;
     },
   });
+
+  // A blocked save shows the packs instead of a small error message.
+  useEffect(() => {
+    const show = () => { setOpen(true); setTimeout(() => toast.dismiss(), 300); };
+    window.addEventListener("shilingi:upgrade", show);
+    return () => window.removeEventListener("shilingi:upgrade", show);
+  }, []);
+  // Live countdown to the real end time.
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
   const active = data && !data.exempt ? data : null;
   const days = active ? Math.ceil((new Date(active.ends).getTime() - Date.now()) / 86_400_000) : null;
@@ -80,15 +91,17 @@ export function TrialBanner() {
   const ended = days <= 0;
   const trial = !active.paid;
   const left = `${days} ${days === 1 ? "day" : "days"}`;
+  const s = Math.max(0, Math.floor((new Date(active.ends).getTime() - now) / 1000));
+  const countdown = `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h ${Math.floor(s / 60) % 60}m ${s % 60}s`;
   const plan = active.paid && active.pack ? `${PACKS[active.pack].name} pack` : "Free trial";
 
   return (
     <>
       {ended || (days <= 3 && !hidden) ? (
-        <div role="status" className="hero m-3 flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm">
-          <Bell className="h-5 w-5 shrink-0" />
+        <div role="status" className="urgent m-3 flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm">
+          <Bell className="h-7 w-7 shrink-0 animate-bounce motion-reduce:animate-none" />
           <span className="min-w-0 flex-1 font-medium">
-            {ended ? "Your access has ended. You can view and download, but not add." : `Your ${trial ? "free trial" : "access"} ends in ${left}.`}
+            {ended ? "Your access has ended. You can view and download, but not add." : <>Your {trial ? "free trial" : "access"} ends in <b className="num text-lg">{countdown}</b></>}
           </span>
           <Button className="rounded-full bg-white text-[#0f0f0f] hover:bg-white/90" onClick={() => setOpen(true)}>See packs</Button>
           {!ended && <Button variant="outline" className="rounded-full border-white/60 bg-transparent" onClick={() => setHidden(true)}>Dismiss</Button>}
@@ -102,7 +115,12 @@ export function TrialBanner() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto">
+        <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto border-2 border-[#ffb020]">
+          <div className="urgent -mx-2 rounded-2xl p-4 text-center">
+            <Crown className="mx-auto h-8 w-8" />
+            <p className="num mt-1 text-2xl font-bold">{ended ? "Adding entries is locked" : countdown}</p>
+            <p className="text-xs">{ended ? "Join a pack to carry on tracking." : "Then adding new entries locks."}</p>
+          </div>
           <DialogTitle className="text-center text-2xl">{ended ? "Keep your money on track" : "Choose your pack"}</DialogTitle>
           <DialogDescription className="text-center">{ended ? "Your records are safe. Join a pack to add to them again." : `${left} left on your ${trial ? "free trial" : "plan"}.`}</DialogDescription>
           {trial && !ended && (

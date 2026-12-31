@@ -21,7 +21,13 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
     }
 
     headers.set('apikey', supabaseKey);
-    return fetch(input, { ...init, headers });
+    return fetch(input, { ...init, headers }).then(async (res) => {
+      if (!res.ok && typeof window !== 'undefined') {
+        const text = await res.clone().text().catch(() => '');
+        if (/trial has ended|not part of your pack/.test(text)) window.dispatchEvent(new Event('shilingi:upgrade'));
+      }
+      return res;
+    });
   };
 }
 

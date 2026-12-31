@@ -18,7 +18,7 @@ const nav = [
   { label: "Transactions", to: "/transactions", icon: ArrowLeftRight, pages: [["/transactions", "In and out"], ["/recurring", "Recurring"], ["/search", "Search"]] },
   { label: "Money", to: "/debts", icon: Wallet, pages: [["/debts", "Debts"], ["/savings", "Savings"], ["/investments", "Investments"], ["/goals", "Goals"]] },
   { label: "Analytics", to: "/reports", icon: PieChart, pages: [["/reports", "Reports"], ["/budgets", "Budgets"]] },
-  { label: "Profile", to: "/profile", icon: User, pages: [["/profile", "Profile"], ["/settings", "Settings"], ["/security", "Security"], ["/categories", "Categories"], ["/backup", "Backup"], ["/clients", "Clients"], ["/projects", "Projects"], ["/invoices", "Invoices"], ["/equipment", "Equipment"], ["/access-control", "Access"], ["/control", "Control"]] },
+  { label: "Profile", to: "/profile", icon: User, pages: [["/profile", "Profile"], ["/invite", "Invite"], ["/settings", "Settings"], ["/security", "Security"], ["/categories", "Categories"], ["/backup", "Backup"], ["/clients", "Clients"], ["/projects", "Projects"], ["/invoices", "Invoices"], ["/equipment", "Equipment"], ["/access-control", "Access"], ["/control", "Control"]] },
 ] as const;
 
 const LOW_BALANCE_THRESHOLD = 500;

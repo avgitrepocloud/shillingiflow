@@ -237,3 +237,4 @@ html.light [class~="bg-[color:var(--color-gold)]"] { background-color: #5dd62c; 
 .navbar a { color: #a8a8a8; }
 .navbar a[data-on="true"] { color: #5dd62c; background: #5dd62c1f; }
 html.dark .theme-moon, html.light .theme-sun { display: none; }
+.urgent { background: linear-gradient(135deg, #ffb020, #ff6a3d); color: #111; }

@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 import { useAuth } from "@/components/auth-provider";
 import { LockScreen } from "@/components/lock-screen";
+import { ReferralPrompt } from "@/components/referral-prompt";
 import { TrialBanner } from "@/components/trial-banner";
 import { Announcement } from "@/components/announcement";
 import { LegalGate } from "@/components/legal-gate";
@@ -39,6 +40,7 @@ function AuthedLayout() {
       <Announcement />
       <WorkspaceProvider userId={user.id}>
         <TrialBanner />
+        <ReferralPrompt />
         <AppShell>
           <Outlet />
         </AppShell>
