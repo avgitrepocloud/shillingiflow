@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Bell, Check, Crown, Star, User } from "lucide-react";
+import { Price, PromoBox, usePricing } from "@/components/price-list";
 import { useWorkspace } from "@/components/workspace-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth-provider";
@@ -25,6 +26,9 @@ export function TrialBanner() {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<Pack>("both");
   const [hidden, setHidden] = useState(false);
+  const [months, setMonths] = useState(1);
+  const [currency, setCurrency] = useState<"kes" | "usd">("kes");
+  const pricing = usePricing();
   const { data } = useQuery({
     queryKey: ["my-access", user?.id],
     enabled: !!user,
@@ -133,17 +137,22 @@ export function TrialBanner() {
               ))}
             </ol>
           )}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {[1, 6, 12].map((m) => <Button key={m} type="button" size="sm" variant={months === m ? "default" : "outline"} onClick={() => setMonths(m)}>{m === 1 ? "Monthly" : `${m} months`}</Button>)}
+            <Button type="button" size="sm" variant="ghost" onClick={() => setCurrency(currency === "kes" ? "usd" : "kes")}>{currency === "kes" ? "Show USD" : "Show KSh"}</Button>
+          </div>
           {(Object.keys(PACKS) as Pack[]).map((p) => (
             <button key={p} type="button" aria-pressed={choice === p} onClick={() => setChoice(p)}
               className={`rounded-xl border-2 p-4 text-left ${choice === p ? "border-[color:var(--color-gold)] bg-[color:var(--color-surface-2)]" : "border-[color:var(--color-hairline)]"}`}>
-              <span className="flex justify-between gap-2 font-semibold"><span>{PACKS[p].name}</span><span className="text-xs font-normal text-muted-foreground">Price coming soon</span></span>
+              <span className="flex justify-between gap-2 font-semibold"><span>{PACKS[p].name}</span><span className="text-xs font-normal text-muted-foreground"><Price pricing={pricing} pack={p} months={months} currency={currency} /></span></span>
               {choice === p && PACKS[p].includes.map((line) => (
                 <span key={line} className="mt-1.5 flex items-center gap-2 text-sm"><Check className="h-4 w-4 shrink-0 text-[color:var(--color-gold)]" />{line}</span>
               ))}
             </button>
           ))}
+          <PromoBox pricing={pricing} />
           <Button asChild className={`rounded-full py-6 ${gold}`}>
-            <a href={`mailto:projectfilesav@gmail.com?subject=${encodeURIComponent(`I want the ${PACKS[choice].name} pack`)}&body=${encodeURIComponent(`My account: ${user?.email ?? ""}`)}`}>Ask to join {PACKS[choice].name}</a>
+            <a href={`mailto:projectfilesav@gmail.com?subject=${encodeURIComponent(`I want the ${PACKS[choice].name} pack (${months} months)`)}&body=${encodeURIComponent(`My account: ${user?.email ?? ""}\nOffer code: ${pricing?.offer?.code ?? "none"}`)}`}>Ask to join {PACKS[choice].name}</a>
           </Button>
         </DialogContent>
       </Dialog>

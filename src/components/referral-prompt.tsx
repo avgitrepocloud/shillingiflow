@@ -29,6 +29,9 @@ export function ReferralPrompt() {
   const close = () => { localStorage.setItem(`ref-asked-${user?.id}`, "1"); setClosed(true); };
   const redeem = async (e: React.FormEvent) => {
     e.preventDefault();
+    const promo = await db.rpc("claim_offer", { p_code: code });
+    if (promo.error) return toast.error(promo.error.message);
+    if (promo.data) { toast.success("Promo code saved. Your discount shows on the packs."); close(); void qc.invalidateQueries({ queryKey: ["pricing"] }); return; }
     const { error } = await db.rpc("redeem_code", { p_code: code });
     if (error) return toast.error(error.message);
     toast.success("Code accepted. Your friend just got 7 free days.");
@@ -38,11 +41,11 @@ export function ReferralPrompt() {
   return (
     <Dialog open={!!data?.can_redeem && !closed} onOpenChange={(o) => !o && close()}>
       <DialogContent className="max-w-sm">
-        <DialogTitle>Do you have a referral code?</DialogTitle>
-        <DialogDescription>Enter your friend’s code, or skip.</DialogDescription>
+        <DialogTitle>Do you have a referral or promo code?</DialogTitle>
+        <DialogDescription>Enter it here, or skip.</DialogDescription>
         <form onSubmit={redeem} className="space-y-3">
-          <Input value={code} maxLength={6} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. 4DG5GY" aria-label="Referral code" />
-          <Button type="submit" disabled={code.length !== 6} className="w-full bg-[color:var(--color-gold)] text-[color:var(--color-gold-foreground)]">Apply code</Button>
+          <Input value={code} maxLength={12} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. 4DG5GY" aria-label="Referral code" />
+          <Button type="submit" disabled={code.length < 3} className="w-full bg-[color:var(--color-gold)] text-[color:var(--color-gold-foreground)]">Apply code</Button>
           <Button type="button" variant="ghost" className="w-full" onClick={close}>No, skip</Button>
         </form>
       </DialogContent>
